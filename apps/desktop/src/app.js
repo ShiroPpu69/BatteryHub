@@ -35,6 +35,7 @@ const translations = {
     brandSubtitle: "Android battery status, locally.",
     navDashboard: "Dashboard",
     navAdd: "Add device",
+    navDiagnostics: "Diagnostics",
     navSettings: "Settings",
     privacyTitle: "Battery status only",
     privacyBody: "No cloud account, notification sync, SMS, contacts, photos, files, camera, or microphone access.",
@@ -96,6 +97,12 @@ const translations = {
     dashboard: "Dashboard",
     addDevice: "Add device",
     settings: "Settings",
+    diagnostics: "Diagnostics",
+    diagnosticsTitle: "Diagnostics",
+    diagnosticsIntro: "Inspect scan timing, battery source reliability, and why a device may be unavailable or stale.",
+    diagnosticsScan: "Scan pipeline",
+    diagnosticsDevices: "Device source report",
+    noDiagnostics: "No devices have been scanned yet.",
     deviceDetail: "Device detail",
     deviceNotFound: "Device not found",
     deviceNotFoundBody: "This device may have been removed, filtered, or mock mode may be off.",
@@ -570,6 +577,7 @@ const elements = {
   addDeviceForm: document.querySelector("#addDeviceForm"),
   addError: document.querySelector("#addError"),
   detailRoot: document.querySelector("#detailRoot"),
+  diagnosticsRoot: document.querySelector("#diagnosticsRoot"),
   settingsForm: document.querySelector("#settingsForm")
 };
 
@@ -678,7 +686,7 @@ function routeTo(route, id = null) {
   });
 
   elements.pageTitle.textContent =
-    route === "add" ? t("addDevice") : route === "settings" ? t("settings") : route === "detail" ? t("deviceDetail") : t("dashboard");
+    route === "add" ? t("addDevice") : route === "settings" ? t("settings") : route === "diagnostics" ? t("diagnostics") : route === "detail" ? t("deviceDetail") : t("dashboard");
 
   render();
 }
@@ -689,6 +697,7 @@ function render() {
   renderSettings();
   renderDashboard();
   renderDetail();
+  renderDiagnostics();
   renderBanner();
   saveState();
 }
@@ -826,6 +835,61 @@ function renderSettings() {
   document.querySelector("#showUnsupportedGamepads").checked = state.settings.showUnsupportedGamepads;
 }
 
+function renderDiagnostics() {
+  if (currentRoute !== "diagnostics") return;
+  const devices = activeDevices();
+  const scanRows = [
+    ["Accessories", state.scanStatus.accessories],
+    ["Gamepads", state.scanStatus.gamepads]
+  ];
+  const deviceRows = devices.map((device, index) => `
+    <tr>
+      <td>UNIT ${String(index + 1).padStart(2, "0")}</td>
+      <td>${escapeHtml(device.name)}</td>
+      <td>${categoryCode(device)}</td>
+      <td>${device.hasBattery ? `${device.battery}%` : "--"}</td>
+      <td>${escapeHtml(sourceLabel(device))}</td>
+      <td>${escapeHtml(device.batteryReliability || (device.hasBattery ? "reported" : "unavailable"))}</td>
+      <td>${escapeHtml(device.statusReason || localizedUnsupportedReason(device) || "OK")}</td>
+      <td>${device.scanDurationMs == null ? "--" : `${device.scanDurationMs} ms`}</td>
+    </tr>
+  `).join("");
+
+  elements.diagnosticsRoot.innerHTML = `
+    <section class="panel diagnostic-hero">
+      <p class="eyebrow">${t("consoleEyebrow")}</p>
+      <h2>${t("diagnosticsTitle")}</h2>
+      <p>${t("diagnosticsIntro")}</p>
+    </section>
+    <section class="panel">
+      <h2>${t("diagnosticsScan")}</h2>
+      <div class="diagnostic-grid">
+        ${scanRows.map(([name, status]) => `
+          <article>
+            <span>${name}</span>
+            <strong>${status?.state || "idle"}</strong>
+            <small>${status?.lastDurationMs == null ? "--" : `${status.lastDurationMs} ms`} · ${status?.lastRunAt ? relativeTime(status.lastRunAt) : "not run"}</small>
+            <p>${escapeHtml(status?.key ? template(status.key, status.params || {}) : status?.message || "")}</p>
+          </article>
+        `).join("")}
+      </div>
+    </section>
+    <section class="panel">
+      <h2>${t("diagnosticsDevices")}</h2>
+      ${devices.length ? `
+        <div class="table-wrap">
+          <table class="diagnostic-table">
+            <thead>
+              <tr><th>Unit</th><th>Name</th><th>Category</th><th>Battery</th><th>Source</th><th>Reliability</th><th>Reason</th><th>Read</th></tr>
+            </thead>
+            <tbody>${deviceRows}</tbody>
+          </table>
+        </div>
+      ` : `<p class="scan-status">${t("noDiagnostics")}</p>`}
+    </section>
+  `;
+}
+
 function renderBanner() {
   const devices = activeDevices();
   const lowDevice = devices.find((device) => device.isLow);
@@ -883,11 +947,12 @@ async function refreshDevices() {
 
 async function scanAccessories() {
   state.lastAccessoryScanAt = Date.now();
+  const startedAt = Date.now();
   state.scanStatus.accessories = { state: "scanning", key: "accessoriesScanning" };
   render();
 
   if (!state.settings.enableAccessories) {
-    state.scanStatus.accessories = { state: "disabled", key: "accessoriesDisabled" };
+      state.scanStatus.accessories = { state: "disabled", key: "accessoriesDisabled", lastRunAt: Date.now(), lastDurationMs: Date.now() - startedAt };
     render();
     return;
   }
@@ -903,18 +968,18 @@ async function scanAccessories() {
     try {
       const accessories = await window.__TAURI__.invoke("scan_accessories", { includeUnsupported: state.settings.showUnsupportedAccessories });
       state.accessories = accessories.map((accessory) => normalizeAccessory(accessory));
-      setAccessoryScanDone();
+      setAccessoryScanDone(startedAt);
     } catch {
-      state.scanStatus.accessories = { state: "error", key: "accessoriesError" };
+      state.scanStatus.accessories = { state: "error", key: "accessoriesError", lastRunAt: Date.now(), lastDurationMs: Date.now() - startedAt };
       state.accessories = [];
     }
   } else if (window.__BATTERYHUB_DESKTOP__?.scanAccessories) {
     try {
       const accessories = await window.__BATTERYHUB_DESKTOP__.scanAccessories({ includeUnsupported: state.settings.showUnsupportedAccessories });
       state.accessories = accessories.filter((accessory) => !accessory.error).map((accessory) => normalizeAccessory(accessory));
-      setAccessoryScanDone();
+      setAccessoryScanDone(startedAt);
     } catch {
-      state.scanStatus.accessories = { state: "error", key: "accessoriesError" };
+      state.scanStatus.accessories = { state: "error", key: "accessoriesError", lastRunAt: Date.now(), lastDurationMs: Date.now() - startedAt };
       state.accessories = [];
     }
   } else {
@@ -925,9 +990,9 @@ async function scanAccessories() {
       const payload = await response.json();
       const accessories = Array.isArray(payload) ? payload : [payload];
       state.accessories = accessories.filter((accessory) => !accessory.error).map((accessory) => normalizeAccessory(accessory));
-      setAccessoryScanDone();
+      setAccessoryScanDone(startedAt);
     } catch {
-      state.scanStatus.accessories = { state: "error", key: "accessoriesError" };
+      state.scanStatus.accessories = { state: "error", key: "accessoriesError", lastRunAt: Date.now(), lastDurationMs: Date.now() - startedAt };
       state.accessories = [];
     }
   }
@@ -936,11 +1001,12 @@ async function scanAccessories() {
 }
 
 async function scanGamepads() {
+  const startedAt = Date.now();
   state.scanStatus.gamepads = { state: "scanning", key: "gamepadsScanning" };
   render();
 
   if (!state.settings.enableGamepads) {
-    state.scanStatus.gamepads = { state: "disabled", key: "gamepadsDisabled" };
+    state.scanStatus.gamepads = { state: "disabled", key: "gamepadsDisabled", lastRunAt: Date.now(), lastDurationMs: Date.now() - startedAt };
     render();
     return;
   }
@@ -956,18 +1022,18 @@ async function scanGamepads() {
     try {
       const gamepads = await window.__TAURI__.invoke("scan_gamepads", { includeUnsupported: state.settings.showUnsupportedGamepads });
       state.gamepads = gamepads.map((gamepad) => normalizeGamepad(gamepad));
-      setGamepadScanDone();
+      setGamepadScanDone(startedAt);
     } catch {
-      state.scanStatus.gamepads = { state: "error", key: "gamepadsError" };
+      state.scanStatus.gamepads = { state: "error", key: "gamepadsError", lastRunAt: Date.now(), lastDurationMs: Date.now() - startedAt };
       state.gamepads = [];
     }
   } else if (window.__BATTERYHUB_DESKTOP__?.scanGamepads) {
     try {
       const gamepads = await window.__BATTERYHUB_DESKTOP__.scanGamepads({ includeUnsupported: state.settings.showUnsupportedGamepads });
       state.gamepads = gamepads.filter((gamepad) => !gamepad.error).map((gamepad) => normalizeGamepad(gamepad));
-      setGamepadScanDone();
+      setGamepadScanDone(startedAt);
     } catch {
-      state.scanStatus.gamepads = { state: "error", key: "gamepadsError" };
+      state.scanStatus.gamepads = { state: "error", key: "gamepadsError", lastRunAt: Date.now(), lastDurationMs: Date.now() - startedAt };
       state.gamepads = [];
     }
   } else {
@@ -978,9 +1044,9 @@ async function scanGamepads() {
       const payload = await response.json();
       const gamepads = Array.isArray(payload) ? payload : [payload];
       state.gamepads = gamepads.filter((gamepad) => !gamepad.error).map((gamepad) => normalizeGamepad(gamepad));
-      setGamepadScanDone();
+      setGamepadScanDone(startedAt);
     } catch {
-      state.scanStatus.gamepads = { state: "error", key: "gamepadsError" };
+      state.scanStatus.gamepads = { state: "error", key: "gamepadsError", lastRunAt: Date.now(), lastDurationMs: Date.now() - startedAt };
       state.gamepads = [];
     }
   }
@@ -1005,6 +1071,7 @@ function normalizeAccessory(accessory) {
     provider: accessory.provider || "Unknown",
     providerStatus: accessory.providerStatus || accessory.provider_status || "unknown",
     statusReason: accessory.statusReason || accessory.status_reason || "",
+    scanDurationMs: accessory.scanDurationMs ?? accessory.scan_duration_ms ?? null,
     updatedAt: accessory.updatedAt || accessory.updated_at || Date.now()
   };
 }
@@ -1028,27 +1095,32 @@ function normalizeGamepad(gamepad) {
     provider: gamepad.provider || "Unknown",
     providerStatus: gamepad.providerStatus || gamepad.provider_status || "unknown",
     statusReason: gamepad.statusReason || gamepad.status_reason || "",
+    scanDurationMs: gamepad.scanDurationMs ?? gamepad.scan_duration_ms ?? null,
     updatedAt: gamepad.updatedAt || gamepad.lastSeenAt || gamepad.last_seen_at || Date.now()
   };
 }
 
-function setAccessoryScanDone() {
+function setAccessoryScanDone(startedAt) {
   const total = state.accessories.length;
   const supported = state.accessories.filter((device) => device.battery != null).length;
   state.scanStatus.accessories = {
     state: "ok",
     key: total ? "accessoriesDone" : "accessoriesNone",
-    params: { supported, total }
+    params: { supported, total },
+    lastRunAt: Date.now(),
+    lastDurationMs: Date.now() - startedAt
   };
 }
 
-function setGamepadScanDone() {
+function setGamepadScanDone(startedAt) {
   const total = state.gamepads.length;
   const supported = state.gamepads.filter((device) => device.battery != null || device.batteryLevel != null).length;
   state.scanStatus.gamepads = {
     state: "ok",
     key: total ? "gamepadsDone" : "gamepadsNone",
-    params: { supported, total }
+    params: { supported, total },
+    lastRunAt: Date.now(),
+    lastDurationMs: Date.now() - startedAt
   };
 }
 

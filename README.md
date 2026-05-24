@@ -21,6 +21,10 @@
 
 BatteryHub is intentionally not a phone-control suite. It does not sync notifications, SMS, files, contacts, clipboard, photos, or media. It only monitors battery status, locally, with a polished industrial console UI built for people who keep multiple devices on their desk.
 
+<p align="center">
+  <img src="./screenshots/batteryhub-demo.gif" alt="BatteryHub demo" width="760">
+</p>
+
 ## Why It Exists
 
 Developers, Android power users, and privacy-conscious desktop users often keep test phones, tablets, headphones, mice, keyboards, and controllers nearby. BatteryHub gives those batteries one focused view: large percentages, clear status labels, local history, low-power warnings, and calm explanations when Windows cannot expose a battery value.
@@ -34,6 +38,7 @@ The narrow scope is the product.
 - Windows-connected accessory battery monitoring when Windows exposes battery data.
 - PS5 DualSense detection with clear battery-unavailable states when Windows/HID cannot expose battery.
 - System tray app, low-battery notifications, offline/stale states, and local recent history.
+- Diagnostics page for scan timing, provider state, battery source, and reliability labels.
 - Mock mode for screenshots, demos, and evaluation without real devices.
 - Language setting for English, Chinese, Japanese, and French.
 - Privacy-first positioning: no account, no cloud, no phone-control features.
@@ -52,6 +57,8 @@ The narrow scope is the product.
 | Vendor-specific Logitech/Razer/SteelSeries APIs | Not supported yet |
 
 Not every Bluetooth device reports battery accurately. Some values, especially phone/tablet values exposed through Windows Bluetooth or HFP, can be cached or delayed by Windows. BatteryHub labels those sources instead of pretending they are always real-time.
+
+See [Battery Data Reliability](./docs/DATA_RELIABILITY.md) for how BatteryHub explains `reported`, `estimated`, `windows_cached`, and `unavailable` values.
 
 ## What BatteryHub does not do
 
@@ -127,7 +134,8 @@ scripts/          Local preview, screenshot capture, checks, and Windows battery
 - v0.2: Windows-connected accessory battery cards and unsupported states.
 - v0.3: Gamepad Battery Support, starting with PS5 DualSense detection.
 - v0.4: Stable Windows provider, language setting, Android background service, clearer reliability labels.
-- v0.5: Installer polish, real tray summaries, better release automation, richer diagnostics.
+- v0.5: App and tray icons, Diagnostics page, README GIF, release notes, and data reliability docs.
+- v0.6: Signed installer research, SDL/HIDAPI gamepad provider, and broader accessory compatibility.
 
 BatteryHub will stay focused on battery monitoring.
 

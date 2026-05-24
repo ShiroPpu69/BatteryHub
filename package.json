@@ -1,6 +1,6 @@
 {
   "name": "batteryhub",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "A local-first battery dashboard for Android devices and Windows-connected accessories.",
   "main": "apps/desktop/electron/main.cjs",
@@ -37,6 +37,7 @@
     "asar": false,
     "files": [
       "apps/desktop/**/*",
+      "apps/desktop/assets/**/*",
       "scripts/windows-battery-provider.ps1",
       "scripts/scan-accessories.ps1",
       "scripts/scan-gamepads.ps1",
@@ -45,6 +46,7 @@
       "LICENSE"
     ],
     "win": {
+      "icon": "apps/desktop/assets/icon.ico",
       "target": [
         "portable"
       ],

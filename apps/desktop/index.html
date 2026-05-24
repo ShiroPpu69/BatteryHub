@@ -21,6 +21,7 @@
         <nav class="nav-list">
           <button class="nav-item is-active" data-route="dashboard" data-i18n="navDashboard" type="button">Dashboard</button>
           <button class="nav-item" data-route="add" data-i18n="navAdd" type="button">Add device</button>
+          <button class="nav-item" data-route="diagnostics" data-i18n="navDiagnostics" type="button">Diagnostics</button>
           <button class="nav-item" data-route="settings" data-i18n="navSettings" type="button">Settings</button>
         </nav>
 
@@ -151,6 +152,10 @@
         <section id="viewDetail" class="view" hidden>
           <button class="text-button" data-route="dashboard" data-i18n="backDashboard" type="button">Back to dashboard</button>
           <div id="detailRoot"></div>
+        </section>
+
+        <section id="viewDiagnostics" class="view" hidden>
+          <div id="diagnosticsRoot"></div>
         </section>
 
         <section id="viewSettings" class="view" hidden>

@@ -140,24 +140,6 @@ function Bluetooth-Address($instanceId) {
   return $null
 }
 
-function Read-DevicePropsSafe($instanceId) {
-  $job = Start-Job -ScriptBlock {
-    param($id)
-    Get-PnpDeviceProperty -InstanceId $id -ErrorAction SilentlyContinue
-  } -ArgumentList $instanceId
-
-  $completed = Wait-Job $job -Timeout 18
-  if (-not $completed) {
-    Stop-Job $job -ErrorAction SilentlyContinue
-    Remove-Job $job -Force -ErrorAction SilentlyContinue
-    return @()
-  }
-
-  $props = Receive-Job $job -ErrorAction SilentlyContinue
-  Remove-Job $job -Force -ErrorAction SilentlyContinue
-  return $props
-}
-
 function Is-Candidate($device) {
   if ($device.Status -ne 'OK') { return $false }
   if (Is-SystemDevice $device) { return $false }
@@ -243,8 +225,10 @@ $items = foreach ($device in $devices) {
   if ($Mode -eq 'accessory' -and $isGamepad) { continue }
   if ($Mode -eq 'gamepad' -and -not $isGamepad) { continue }
 
-  $props = Get-PnpDeviceProperty -InstanceId $device.InstanceId -ErrorAction SilentlyContinue
-  $batteryResult = Battery-From-Props $props $device
+  $scanStartedAt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+  $props = @()
+  $batteryResult = Battery-From-Device $device
+  $scanDurationMs = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() - $scanStartedAt
   $battery = $batteryResult.battery
   $source = $batteryResult.source
   $connectionType = Detect-ConnectionType $device
@@ -275,6 +259,7 @@ $items = foreach ($device in $devices) {
       isLowBattery = if ($null -ne $battery) { $battery -le 20 } else { $false }
       lastSeenAt = $now
       updatedAt = $now
+      scanDurationMs = $scanDurationMs
       source = if ($source -eq 'Unknown') { 'Windows' } else { $source }
       dataSource = if ($source -eq 'Unknown') { 'Windows' } else { $source }
       status = if ($null -ne $battery) { 'online' } else { 'unsupported' }
@@ -300,6 +285,7 @@ $items = foreach ($device in $devices) {
       supported = $null -ne $battery
       unsupportedReason = if ($null -eq $battery) { 'Battery not reported by this device.' } else { '' }
       updatedAt = $now
+      scanDurationMs = $scanDurationMs
       provider = 'WindowsBatteryProvider'
       providerStatus = $confidence
       batteryReliability = $reliability

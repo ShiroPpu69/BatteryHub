@@ -773,6 +773,81 @@ select {
   justify-self: start;
 }
 
+.diagnostic-hero p {
+  color: var(--muted);
+  margin-bottom: 0;
+  line-height: 1.55;
+}
+
+.diagnostic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.diagnostic-grid article {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--glass);
+  padding: 14px;
+}
+
+.diagnostic-grid span,
+.diagnostic-grid small,
+.diagnostic-table th,
+.diagnostic-table td {
+  font-family: var(--mono);
+}
+
+.diagnostic-grid span,
+.diagnostic-grid small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.diagnostic-grid strong {
+  display: block;
+  margin: 8px 0;
+  color: var(--cyan);
+  font-family: var(--mono);
+  text-transform: uppercase;
+}
+
+.diagnostic-grid p {
+  color: var(--muted);
+  margin: 10px 0 0;
+  line-height: 1.45;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.diagnostic-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 880px;
+}
+
+.diagnostic-table th,
+.diagnostic-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 8px;
+  text-align: left;
+  vertical-align: top;
+  font-size: 12px;
+}
+
+.diagnostic-table th {
+  color: var(--cyan);
+  text-transform: uppercase;
+}
+
+.diagnostic-table td {
+  color: var(--muted);
+}
+
 @media (max-width: 980px) {
   .metrics-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -801,6 +876,7 @@ select {
 
   .split-layout,
   .settings-grid,
+  .diagnostic-grid,
   .section-heading {
     grid-template-columns: 1fr;
     display: grid;
