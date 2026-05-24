@@ -1,0 +1,63 @@
+<svg width="1280" height="720" viewBox="0 0 1280 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1280" height="720" fill="#050607"/>
+  <path d="M0 0H1280V720H0V0Z" fill="url(#grid)"/>
+  <rect x="34" y="32" width="230" height="656" rx="4" fill="#101214" stroke="#2A3036"/>
+  <rect x="296" y="48" width="920" height="98" rx="4" fill="#171A1D" stroke="#2A3036"/>
+  <text x="320" y="103" fill="#F2F5F7" font-family="Segoe UI, sans-serif" font-size="44" font-weight="800">BatteryHub</text>
+  <text x="320" y="130" fill="#6EE7FF" font-family="Consolas, monospace" font-size="15" font-weight="700">LOCAL POWER STATUS CONSOLE</text>
+  <g font-family="Consolas, monospace">
+    <text x="66" y="86" fill="#6EE7FF" font-size="18" font-weight="700">BH</text>
+    <text x="66" y="146" fill="#F2F5F7" font-size="15">DASHBOARD</text>
+    <text x="66" y="190" fill="#8D98A3" font-size="15">ADD DEVICE</text>
+    <text x="66" y="234" fill="#8D98A3" font-size="15">SETTINGS</text>
+  </g>
+  <g font-family="Consolas, monospace">
+    <rect x="296" y="164" width="176" height="66" rx="4" fill="#101214" stroke="#2A3036"/>
+    <rect x="482" y="164" width="176" height="66" rx="4" fill="#101214" stroke="#2A3036"/>
+    <rect x="668" y="164" width="176" height="66" rx="4" fill="#101214" stroke="#2A3036"/>
+    <rect x="854" y="164" width="176" height="66" rx="4" fill="#101214" stroke="#2A3036"/>
+    <rect x="1040" y="164" width="176" height="66" rx="4" fill="#101214" stroke="#2A3036"/>
+    <text x="314" y="190" fill="#8D98A3" font-size="12">TOTAL DEVICES</text>
+    <text x="314" y="216" fill="#F2F5F7" font-size="28" font-weight="800">05</text>
+    <text x="500" y="190" fill="#8D98A3" font-size="12">ONLINE</text>
+    <text x="500" y="216" fill="#7CFFB2" font-size="28" font-weight="800">04</text>
+    <text x="686" y="190" fill="#8D98A3" font-size="12">LOW POWER</text>
+    <text x="686" y="216" fill="#FFB020" font-size="28" font-weight="800">01</text>
+    <text x="872" y="190" fill="#8D98A3" font-size="12">OFFLINE</text>
+    <text x="872" y="216" fill="#FF4D4F" font-size="28" font-weight="800">00</text>
+    <text x="1058" y="190" fill="#8D98A3" font-size="12">LAST SYNC</text>
+    <text x="1058" y="216" fill="#F2F5F7" font-size="24" font-weight="800">12S</text>
+  </g>
+  <g>
+    <rect x="296" y="274" width="284" height="214" rx="4" fill="#171A1D" stroke="#2A3036"/>
+    <rect x="612" y="274" width="284" height="214" rx="4" fill="#171A1D" stroke="#2A3036"/>
+    <rect x="928" y="274" width="284" height="214" rx="4" fill="#171A1D" stroke="#2A3036"/>
+    <rect x="316" y="322" width="244" height="92" rx="4" fill="#05080A" stroke="#2A3036"/>
+    <rect x="632" y="322" width="244" height="92" rx="4" fill="#05080A" stroke="#2A3036"/>
+    <rect x="948" y="322" width="244" height="92" rx="4" fill="#05080A" stroke="#2A3036"/>
+    <text x="296" y="260" fill="#6EE7FF" font-family="Consolas, monospace" font-size="14" font-weight="700">POWER MODULES</text>
+    <text x="320" y="306" fill="#8D98A3" font-family="Consolas, monospace" font-size="12">UNIT 01 / ANDROID</text>
+    <text x="320" y="350" fill="#F2F5F7" font-family="Segoe UI, sans-serif" font-size="20" font-weight="700">ShiroPpu Phone</text>
+    <text x="320" y="404" fill="#F2F5F7" font-family="Consolas, monospace" font-size="60" font-weight="800">82%</text>
+    <rect x="320" y="438" width="220" height="5" fill="#22282E"/>
+    <rect x="320" y="438" width="180" height="5" fill="#7CFFB2"/>
+    <text x="636" y="306" fill="#8D98A3" font-family="Consolas, monospace" font-size="12">UNIT 02 / ACCESSORY</text>
+    <text x="636" y="350" fill="#F2F5F7" font-family="Segoe UI, sans-serif" font-size="20" font-weight="700">Bose QC Ultra</text>
+    <text x="636" y="404" fill="#F2F5F7" font-family="Consolas, monospace" font-size="60" font-weight="800">90%</text>
+    <rect x="636" y="438" width="220" height="5" fill="#22282E"/>
+    <rect x="636" y="438" width="198" height="5" fill="#6EE7FF"/>
+    <text x="952" y="306" fill="#8D98A3" font-family="Consolas, monospace" font-size="12">UNIT 03 / GAMEPAD</text>
+    <text x="952" y="350" fill="#F2F5F7" font-family="Segoe UI, sans-serif" font-size="20" font-weight="700">DualSense</text>
+    <text x="952" y="404" fill="#FFB020" font-family="Consolas, monospace" font-size="60" font-weight="800">15%</text>
+    <rect x="952" y="438" width="220" height="5" fill="#22282E"/>
+    <rect x="952" y="438" width="33" height="5" fill="#FFB020"/>
+  </g>
+  <rect x="296" y="526" width="916" height="114" rx="4" fill="#171A1D" stroke="#2A3036"/>
+  <text x="320" y="566" fill="#F2F5F7" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700">RECENT BATTERY HISTORY</text>
+  <path d="M330 604 L420 588 L510 592 L600 572 L690 576 L780 560 L870 566 L960 548 L1050 552 L1140 536" stroke="#6EE7FF" stroke-width="5" fill="none"/>
+  <defs>
+    <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M80 0H0V80" stroke="#FFFFFF" stroke-opacity="0.025"/>
+    </pattern>
+  </defs>
+</svg>

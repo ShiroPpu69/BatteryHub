@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>BatteryHub</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">BH</div>
+          <div>
+            <strong data-i18n="appName">BatteryHub</strong>
+            <span data-i18n="brandSubtitle">Android battery status, locally.</span>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-item is-active" data-route="dashboard" data-i18n="navDashboard" type="button">Dashboard</button>
+          <button class="nav-item" data-route="add" data-i18n="navAdd" type="button">Add device</button>
+          <button class="nav-item" data-route="settings" data-i18n="navSettings" type="button">Settings</button>
+        </nav>
+
+        <div class="privacy-card">
+          <strong data-i18n="privacyTitle">Battery status only</strong>
+          <span data-i18n="privacyBody">No cloud account, notification sync, SMS, contacts, photos, files, camera, or microphone access.</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" data-i18n="consoleEyebrow">LOCAL POWER STATUS CONSOLE</p>
+            <h1 id="pageTitle">BatteryHub</h1>
+          </div>
+          <div class="topbar-actions">
+            <label class="switch">
+              <input id="mockMode" type="checkbox" />
+              <span data-i18n="mockMode">Mock mode</span>
+            </label>
+            <button id="scanAccessories" class="button secondary" data-i18n="scanAccessories" type="button">Scan Accessories</button>
+            <button id="scanGamepads" class="button secondary" data-i18n="scanGamepads" type="button">Scan Gamepads</button>
+            <button id="refreshNow" class="button secondary" data-i18n="refresh" type="button">Refresh</button>
+          </div>
+        </header>
+
+        <section id="banner" class="banner" hidden></section>
+
+        <section id="viewDashboard" class="view">
+          <div class="metrics-grid">
+            <article class="metric">
+              <span data-i18n="metricTotal">TOTAL DEVICES</span>
+              <strong id="metricDevices">0</strong>
+            </article>
+            <article class="metric">
+              <span data-i18n="metricOnline">ONLINE</span>
+              <strong id="metricOnline">0</strong>
+            </article>
+            <article class="metric">
+              <span data-i18n="metricLow">LOW POWER</span>
+              <strong id="metricLow">0</strong>
+            </article>
+            <article class="metric">
+              <span data-i18n="metricOffline">OFFLINE</span>
+              <strong id="metricOffline">0</strong>
+            </article>
+            <article class="metric">
+              <span data-i18n="metricLastSync">LAST SYNC</span>
+              <strong id="metricLastSync">--</strong>
+            </article>
+          </div>
+
+          <section class="device-section">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow" data-i18n="agentEyebrow">BatteryHub Agent</p>
+                <h2 data-i18n="androidDevices">Android Devices</h2>
+              </div>
+              <span id="androidCount" class="count-label">0 devices</span>
+            </div>
+            <div id="androidGrid" class="device-grid" aria-live="polite"></div>
+          </section>
+
+          <section class="device-section">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow" data-i18n="windowsConnected">Windows connected</p>
+                <h2 data-i18n="accessories">Accessories</h2>
+              </div>
+              <span id="accessoryCount" class="count-label">0 accessories</span>
+            </div>
+            <p id="accessoryScanStatus" class="scan-status"></p>
+            <div id="accessoryGrid" class="device-grid" aria-live="polite"></div>
+          </section>
+
+          <section class="device-section">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow" data-i18n="controllerBattery">Controller battery</p>
+                <h2 data-i18n="gamepads">Gamepads</h2>
+              </div>
+              <span id="gamepadCount" class="count-label">0 gamepads</span>
+            </div>
+            <p id="gamepadScanStatus" class="scan-status"></p>
+            <div id="gamepadGrid" class="device-grid" aria-live="polite"></div>
+          </section>
+
+          <div id="emptyState" class="empty-state" hidden>
+            <div class="empty-icon" aria-hidden="true"></div>
+            <h2 data-i18n="emptyTitle">No power modules connected</h2>
+            <p data-i18n="emptyBody">Pair an Android Agent or scan supported Windows accessories.</p>
+            <button class="button" data-route="add" data-i18n="addAndroidDevice" type="button">Add Android device</button>
+          </div>
+        </section>
+
+        <section id="viewAdd" class="view" hidden>
+          <div class="split-layout">
+            <form id="addDeviceForm" class="panel">
+              <h2 data-i18n="addAndroidDevice">Add Android device</h2>
+              <p data-i18n="addIntro">Open BatteryHub Agent on Android, then enter the local endpoint shown on the pairing screen.</p>
+              <label>
+                <span data-i18n="deviceName">Device name</span>
+                <input id="deviceName" name="name" placeholder="Pixel 8 test phone" required />
+              </label>
+              <label>
+                <span data-i18n="localEndpoint">Local endpoint</span>
+                <input id="deviceEndpoint" name="endpoint" placeholder="http://192.168.1.42:8787" required />
+              </label>
+              <label>
+                <span data-i18n="pairingToken">Pairing token</span>
+                <input id="deviceToken" name="token" placeholder="Shown in Android Agent" />
+              </label>
+              <button class="button" data-i18n="pairDevice" type="submit">Pair device</button>
+              <p id="addError" class="form-error" hidden></p>
+            </form>
+
+            <aside class="panel checklist">
+              <h2 data-i18n="pairingBoundaries">Pairing boundaries</h2>
+              <ul>
+                <li data-i18n="boundaryLocal">Local network only</li>
+                <li data-i18n="boundaryBattery">Battery percentage, charging state, temperature, health, and update time</li>
+                <li data-i18n="boundaryNoControl">No phone control, notifications, files, contacts, SMS, photos, camera, or microphone</li>
+              </ul>
+            </aside>
+          </div>
+        </section>
+
+        <section id="viewDetail" class="view" hidden>
+          <button class="text-button" data-route="dashboard" data-i18n="backDashboard" type="button">Back to dashboard</button>
+          <div id="detailRoot"></div>
+        </section>
+
+        <section id="viewSettings" class="view" hidden>
+          <form id="settingsForm" class="settings-grid">
+            <label class="panel">
+              <span data-i18n="language">Language</span>
+              <small data-i18n="languageHelp">Choose the display language for BatteryHub.</small>
+              <select id="language">
+                <option value="en">English</option>
+                <option value="zh">中文</option>
+                <option value="ja">日本語</option>
+                <option value="fr">Français</option>
+              </select>
+            </label>
+            <label class="panel">
+              <span data-i18n="lowThreshold">Android/accessory low battery threshold</span>
+              <small data-i18n="lowThresholdHelp">Cards below this percentage show LOW POWER and can trigger a native notification.</small>
+              <input id="lowThreshold" type="number" min="1" max="50" />
+            </label>
+            <label class="panel">
+              <span data-i18n="staleTimeout">Stale timeout seconds</span>
+              <small data-i18n="staleTimeoutHelp">After this many seconds without a fresh reading, BatteryHub marks a device as STALE.</small>
+              <input id="staleTimeout" type="number" min="10" max="3600" />
+            </label>
+            <label class="panel">
+              <span data-i18n="offlineTimeout">Offline timeout seconds</span>
+              <small data-i18n="offlineTimeoutHelp">After this many seconds without contact, supported battery devices become OFFLINE.</small>
+              <input id="offlineTimeout" type="number" min="20" max="7200" />
+            </label>
+            <label class="panel toggle-row">
+              <span data-i18n="minimizeToTray">Minimize to tray</span>
+              <input id="minimizeToTray" type="checkbox" />
+            </label>
+            <label class="panel toggle-row">
+              <span data-i18n="startOnBoot">Start on boot</span>
+              <input id="startOnBoot" type="checkbox" />
+            </label>
+            <label class="panel toggle-row">
+              <span data-i18n="enableAccessories">Enable accessory battery monitoring</span>
+              <small data-i18n="enableAccessoriesHelp">Scans Windows-connected Bluetooth/HID devices that expose battery data.</small>
+              <input id="enableAccessories" type="checkbox" />
+            </label>
+            <label class="panel">
+              <span data-i18n="accessoryScanInterval">Accessory scan interval seconds</span>
+              <small data-i18n="accessoryScanIntervalHelp">Shorter intervals update faster but may make Windows device scanning feel heavier.</small>
+              <input id="accessoryScanInterval" type="number" min="30" max="3600" />
+            </label>
+            <label class="panel toggle-row">
+              <span data-i18n="showUnsupportedAccessories">Show unsupported accessories</span>
+              <small data-i18n="showUnsupportedAccessoriesHelp">Show connected devices where Windows exposes presence but no battery percentage.</small>
+              <input id="showUnsupportedAccessories" type="checkbox" />
+            </label>
+            <label class="panel toggle-row">
+              <span data-i18n="enableGamepads">Enable gamepad battery monitoring</span>
+              <small data-i18n="enableGamepadsHelp">Scans supported controllers through Windows/HID-visible device properties.</small>
+              <input id="enableGamepads" type="checkbox" />
+            </label>
+            <label class="panel">
+              <span data-i18n="gamepadScanInterval">Gamepad scan interval seconds</span>
+              <small data-i18n="gamepadScanIntervalHelp">Used for controller battery refreshes and unavailable-state checks.</small>
+              <input id="gamepadScanInterval" type="number" min="15" max="3600" />
+            </label>
+            <label class="panel">
+              <span data-i18n="gamepadLowThreshold">Gamepad low battery threshold</span>
+              <small data-i18n="gamepadLowThresholdHelp">Separate threshold for controllers because gamepad battery estimates are often coarse.</small>
+              <input id="gamepadLowThreshold" type="number" min="1" max="50" />
+            </label>
+            <label class="panel toggle-row">
+              <span data-i18n="showUnsupportedGamepads">Show unsupported gamepads</span>
+              <small data-i18n="showUnsupportedGamepadsHelp">Show detected controllers even when their battery value is not exposed.</small>
+              <input id="showUnsupportedGamepads" type="checkbox" />
+            </label>
+            <button class="button settings-save" data-i18n="saveSettings" type="submit">Save settings</button>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <template id="deviceCardTemplate">
+      <article class="device-card">
+        <div class="card-topline">
+          <span class="unit-label"></span>
+          <span class="category-label"></span>
+          <span class="status-pill"></span>
+          <button class="text-button detail-link" data-i18n="details" type="button">Details</button>
+        </div>
+        <div class="battery-row">
+          <div>
+            <h2 class="device-name"></h2>
+            <span class="charging-label"></span>
+          </div>
+          <strong class="battery-percent"></strong>
+        </div>
+        <p class="battery-note" hidden></p>
+        <div class="battery-bar" aria-hidden="true"><span></span></div>
+        <dl class="device-facts">
+          <div><dt class="fact-label-a">Method</dt><dd class="fact-a"></dd></div>
+          <div><dt class="fact-label-b">Temp</dt><dd class="fact-b"></dd></div>
+          <div><dt class="fact-label-c">Health</dt><dd class="fact-c"></dd></div>
+          <div><dt>Updated</dt><dd class="updated"></dd></div>
+        </dl>
+      </article>
+    </template>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

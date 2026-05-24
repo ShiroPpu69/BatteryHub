@@ -1,0 +1,54 @@
+{
+  "name": "batteryhub",
+  "version": "0.4.0",
+  "private": true,
+  "description": "A local-first battery dashboard for Android devices and Windows-connected accessories.",
+  "main": "apps/desktop/electron/main.cjs",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "check": "node scripts/check.mjs",
+    "desktop": "electron .",
+    "screenshot": "electron scripts/capture-screenshot.cjs",
+    "build:win": "electron-builder --win portable",
+    "build:win:dir": "electron-builder --win dir"
+  },
+  "keywords": [
+    "battery",
+    "android",
+    "windows",
+    "desktop-app",
+    "tauri",
+    "local-first",
+    "privacy",
+    "dashboard",
+    "battery-monitor",
+    "android-tools",
+    "system-tray",
+    "open-source"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "dev.batteryhub.desktop",
+    "productName": "BatteryHub",
+    "asar": false,
+    "files": [
+      "apps/desktop/**/*",
+      "scripts/windows-battery-provider.ps1",
+      "scripts/scan-accessories.ps1",
+      "scripts/scan-gamepads.ps1",
+      "package.json",
+      "README.md",
+      "LICENSE"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "artifactName": "BatteryHub-${version}-portable.${ext}"
+    }
+  }
+}

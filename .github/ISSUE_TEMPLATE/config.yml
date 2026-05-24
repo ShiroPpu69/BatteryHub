@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Scope reminder
+    url: https://github.com/
+    about: BatteryHub is battery-status-only. Please do not request phone-control or sync-suite features.

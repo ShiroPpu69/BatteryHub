@@ -1,0 +1,13 @@
+<svg width="720" height="1280" viewBox="0 0 720 1280" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="1280" fill="#0C0F14"/>
+  <text x="72" y="180" fill="#EEF3F8" font-family="Segoe UI, sans-serif" font-size="54" font-weight="800">BatteryHub Agent</text>
+  <text x="72" y="290" fill="#54D486" font-family="Segoe UI, sans-serif" font-size="120" font-weight="900">74%</text>
+  <text x="72" y="360" fill="#94A2B4" font-family="Segoe UI, sans-serif" font-size="30">Charging via USB-C</text>
+  <rect x="72" y="440" width="576" height="260" rx="16" fill="#141922" stroke="#27303D"/>
+  <text x="104" y="510" fill="#68D8F5" font-family="Segoe UI, sans-serif" font-size="28" font-weight="700">Pair with Windows</text>
+  <text x="104" y="580" fill="#EEF3F8" font-family="Segoe UI, sans-serif" font-size="28">http://192.168.1.42:8787</text>
+  <text x="104" y="636" fill="#EEF3F8" font-family="Segoe UI, sans-serif" font-size="28">Token: A7K92Q</text>
+  <text x="72" y="820" fill="#94A2B4" font-family="Segoe UI, sans-serif" font-size="26">Reports battery status only.</text>
+  <text x="72" y="870" fill="#94A2B4" font-family="Segoe UI, sans-serif" font-size="26">No SMS, contacts, files, photos,</text>
+  <text x="72" y="920" fill="#94A2B4" font-family="Segoe UI, sans-serif" font-size="26">camera, microphone, or notifications.</text>
+</svg>

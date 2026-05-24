@@ -1,0 +1,16 @@
+*.js text eol=lf
+*.cjs text eol=lf
+*.mjs text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.rs text eol=lf
+*.java text eol=lf
+*.kt text eol=lf
+*.kts text eol=lf
+*.toml text eol=lf
+*.ps1 text eol=crlf working-tree-encoding=UTF-8
+*.svg text eol=lf
+*.png binary
+*.apk binary
+*.zip binary
